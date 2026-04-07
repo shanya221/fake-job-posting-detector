@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Model Evaluation Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            color: black;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px auto;
+            width: 300px;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            margin-bottom: 40px;
+        }
+
+        canvas {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Model Evaluation Dashboard</h1>
+<div style="text-align: right; margin-bottom: 20px;">
+    <a href="/">
+        <button style="width:auto; padding:10px 20px;">Back to Prediction Page</button>
+    </a>
+</div>
+<div id="metrics"></div>
+
+<canvas id="confusionChart" width="400" height="400"></canvas>
+
+<script>
+fetch("/evaluation")
+.then(response => response.json())
+.then(data => {
+
+    document.getElementById("metrics").innerHTML = `
+        <div class="card"><h2>Accuracy</h2><p>${(data.accuracy * 100).toFixed(2)}%</p></div>
+        <div class="card"><h2>Precision</h2><p>${(data.precision * 100).toFixed(2)}%</p></div>
+        <div class="card"><h2>Recall</h2><p>${(data.recall * 100).toFixed(2)}%</p></div>
+        <div class="card"><h2>F1 Score</h2><p>${(data.f1_score * 100).toFixed(2)}%</p></div>
+    `;
+
+    const ctx = document.getElementById('confusionChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['True Negative', 'False Positive', 'False Negative', 'True Positive'],
+            datasets: [{
+                label: 'Confusion Matrix',
+                data: [
+                    data.confusion_matrix[0][0],
+                    data.confusion_matrix[0][1],
+                    data.confusion_matrix[1][0],
+                    data.confusion_matrix[1][1]
+                ],
+                backgroundColor: [
+                    '#28a745',
+                    '#ffc107',
+                    '#dc3545',
+                    '#007bff'
+                ]
+            }]
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>
